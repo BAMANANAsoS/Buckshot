@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUCKSHOT ROULETTE SIMULATOR</title>
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --live-shell: #ff0000;
+            --blank-shell: #444444;
+            --text-color: #d1d1d1;
+            --accent: #ff4d00;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle, #1a1a1a 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        /* 기괴한 노이즈 효과 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/asfalt-dark.png');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            border: 4px double #333;
+            padding: 20px;
+            background: #0d0d0d;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .display-area {
+            min-height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px inset #222;
+            background: #050505;
+        }
+
+        /* 탄환 스타일 (이미지 대용) */
+        .shell {
+            width: 40px;
+            height: 90px;
+            border-radius: 5px 5px 2px 2px;
+            position: relative;
+            animation: flicker 0.1s infinite alternate;
+        }
+
+        .shell.live {
+            background: var(--live-shell);
+            box-shadow: 0 0 15px #700;
+            border: 2px solid #500;
+        }
+
+        .shell.blank {
+            background: var(--blank-shell);
+            border: 2px solid #222;
+        }
+
+        .shell::after {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 15px;
+            background: #8a6d3b; /* 탄피 금속 색상 */
+        }
+
+        button {
+            background: #1a0000;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 20;
+        }
+
+        button:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 30px var(--accent);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        .status-text {
+            font-size: 0.8rem;
+            color: #444;
+            margin-top: 15px;
+            text-align: left;
+        }
+
+        @keyframes flicker {
+            from { opacity: 0.9; }
+            to { opacity: 1; }
+        }
+
+        /* 모바일 최적화 */
+        @media (max-width: 480px) {
+            .shell {
+                width: 30px;
+                height: 70px;
+            }
+            button {
+                width: 100%;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 style="color: #500; letter-spacing: -2px;">UNKN0WN_DEVIC3.EXE</h1>
+        <div class="status-text">SYSTEM: READY...<br>LOAD_CHAMBER: PENDING...</div>
+        
+        <div class="display-area" id="chamber">
+            <!-- 결과가 여기에 출력됩니다 -->
+        </div>
+
+        <button onclick="loadShells()">INSERT SHELLS</button>
+
+        <div class="status-text" style="text-align: right;">v.0.8.2 BUCKSHOT</div>
+    </div>
+
+    <script>
+        function loadShells() {
+            const chamber = document.getElementById('chamber');
+            chamber.innerHTML = ''; // 초기화
+
+            // 2~8개 사이의 랜덤 개수 결정
+            const totalCount = Math.floor(Math.random() * 7) + 2;
+            
+            let shells = [];
+            
+            // 필수 조건: 실탄(1)과 빈탄(0) 최소 하나씩 배치
+            shells.push(1);
+            shells.push(0);
+
+            // 나머지 칸을 랜덤으로 채움
+            for (let i = 0; i < totalCount - 2; i++) {
+                shells.push(Math.round(Math.random()));
+            }
+
+            // 배열 섞기 (피셔-예이츠 셔플)
+            for (let i = shells.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shells[i], shells[j]] = [shells[j], shells[i]];
+            }
+
+            // 화면에 렌더링
+            shells.forEach(isLive => {
+                const shellDiv = document.createElement('div');
+                shellDiv.className = isLive ? 'shell live' : 'shell blank';
+                
+                // 기괴함을 더하기 위한 개별 애니메이션 딜레이
+                shellDiv.style.animationDelay = Math.random() * 0.5 + 's';
+                
+                chamber.appendChild(shellDiv);
+            });
+        }
+    </script>
+</body>
+</html>
